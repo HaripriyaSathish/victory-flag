@@ -1,0 +1,10 @@
+node_modules/
+.env
+.env.*
+!.env.example
+backend/storage/*
+!backend/storage/.gitkeep
+backend/public/site-assets/
+backend/public/index.html
+.qodo/
+.claude/
