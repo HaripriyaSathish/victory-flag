@@ -50,6 +50,9 @@ export function Highlights({ section, content }) {
   );
 }
 
+/** Outline of the About photo, measured from the Figma design. */
+const ABOUT_FRAME = 'M957.6 242.5Q965 231.8 978 231.8L1013.8 231.8Q1026.8 231.8 1034.9 221.6L1105.1 133.7Q1114.5 122 1127.4 129.7L1271 215Q1278.7 219.6 1278.7 228.6L1278.7 541Q1278.7 553 1266.7 553L963.6 553Q950.6 553 944.2 541.7L862.9 398.9Q857 388.5 863.8 378.6z';
+
 export function About({ section }) {
   return (
     <section className="about" id="about">
@@ -64,13 +67,19 @@ export function About({ section }) {
         <Dots className="a" columns={5} />
         <Dots className="b" columns={5} rows={2} />
         <svg viewBox="820 64 460 506" role="img" aria-label={section.title.replace(/[*\n]+/g, ' ').trim()}>
-          <defs><clipPath id="about-clip"><path d="M1107 131q9-9 20-3l146 84q8 4 8 13v313q0 12-12 12H957q-10 0-15-9l-80-143q-5-9 1-18l90-142q5-8 14-8h52q10 0 16-8z" /></clipPath></defs>
-          <path d="M945 219h95v181l-65 160h-45L825 387z" fill="#f0f1f3" />
-          <path d="M1122 68h158v230h-324z" fill="color-mix(in srgb, var(--navy) 85%, #000a50)" />
-          <path d="M958 219h82v181l23 153v13H950L840 386z" fill="var(--gold)" />
-          <path d="M1080 68L968 218" stroke="var(--gold)" />
-          <g clipPath="url(#about-clip)"><rect x="850" y="120" width="432" height="436" fill="#fff" />{section.image && <image href={`/${section.image}`} x="849" y="116" width="440" height="445" preserveAspectRatio="xMidYMid slice" />}</g>
-          <path d="M1107 131q9-9 20-3l146 84q8 4 8 13v313q0 12-12 12H957q-10 0-15-9l-80-143q-5-9 1-18l90-142q5-8 14-8h52q10 0 16-8z" fill="none" stroke="#fff" strokeWidth="3" />
+          <defs>
+            <clipPath id="about-clip"><path d={ABOUT_FRAME} /></clipPath>
+            {/* This line runs along the gold border and uncovers it, so the border draws itself. */}
+            <mask id="about-draw" maskUnits="userSpaceOnUse" x="820" y="64" width="460" height="520">
+              <path className="draw" d="M1050 226H961L850 387L953 561H1070" pathLength="1" fill="none" stroke="#fff" strokeWidth="44" />
+            </mask>
+          </defs>
+          <path d="M941 224h100v176l-65 161.6h-43.5L824.5 387z" fill="#f3f3f3" />
+          <path d="M1123 68h157v230H957z" fill="var(--navy)" />
+          <path d="M960 219.5h85V240h-70l-95 150 95 150h89.3v14.5l-1.3 12.1H949.8L840 386.5z" fill="var(--gold)" mask="url(#about-draw)" />
+          <path className="draw line" d="M969 219L1081 68" pathLength="1" fill="none" stroke="var(--gold)" />
+          <g clipPath="url(#about-clip)"><rect x="850" y="110" width="432" height="446" fill="#fff" />{section.image && <image href={`/${section.image}`} x="858" y="125.5" width="421.2" height="426" preserveAspectRatio="xMidYMid slice" />}</g>
+          <path d={ABOUT_FRAME} fill="none" stroke="#fff" strokeWidth="3" />
         </svg>
       </div>
     </section>
