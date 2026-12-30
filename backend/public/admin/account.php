@@ -98,9 +98,20 @@ $field = function (string $name, string $label, string $type, string $complete, 
         <?= csrf_field() ?>
         <ol class="steps">
           <li><strong>Get the app</strong><p>On your phone, install Google Authenticator or Microsoft Authenticator from the app store. Both are free.</p></li>
-          <li><strong>Add this website to the app</strong><p>Tap + in the app and choose "Enter a setup key" (in Microsoft Authenticator: "Other account", then enter the code manually). Type any name, then this key:</p>
+          <li><strong>Add this website to the app</strong>
+            <p><b>Easiest way: scan this QR code.</b> In the app, tap +. In Microsoft Authenticator, then choose "Other account (Google, Facebook, etc.)". In Google Authenticator, choose "Scan a QR code". Point your phone at this picture:</p>
+            <?= totp_qr_svg(totp_uri($secret, $admin['username'])) ?>
+
+            <p><b>Cannot scan? Type the key instead.</b></p>
+            <p>In Microsoft Authenticator:</p>
+            <ol class="substeps">
+              <li>Tap +, then "Other account (Google, Facebook, etc.)". Do not choose "Personal" or "Work or school". Those are for Microsoft accounts.</li>
+              <li>When the QR scanner opens, tap "Or enter code manually", usually at the bottom of the screen. If the app asks to use the camera, you can say no.</li>
+              <li>Type any account name, such as "Victory Flag Admin". Enter the key below as the secret key, then tap "Finish" or "Add".</li>
+            </ol>
+            <p>In Google Authenticator: tap +, then "Enter a setup key". Type any account name and the key below, choose "Time based", then tap "Add".</p>
             <p class="setup-key"><?= trim(chunk_split($secret, 4, ' ')) ?></p>
-            <p class="hint">If the app asks for the type of key, choose "Time based". Do not share this key with anyone.</p></li>
+            <p class="hint">Do not share the QR code or this key with anyone, and do not send screenshots of them. To get a new key, log out and log in again.</p></li>
           <li><strong>Enter the code from the app</strong><p>The app now shows a 6-digit code that changes every 30 seconds. Type the newest one here.</p>
             <?php $field('totp_code', '6-digit code from the app', 'text', 'one-time-code') ?></li>
           <li><strong>Confirm with your admin password</strong><p>This is the password you use to log in here.</p>

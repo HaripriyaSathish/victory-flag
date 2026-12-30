@@ -180,3 +180,7 @@ fieldset{border:0;margin:0;padding:0}
 .steps .tip li{display:list-item;padding:2px 0}
 .steps .tip li::before{content:none}
 .steps .tip li{counter-increment:none}
+.steps .substeps{list-style:decimal;margin:0;padding-left:24px}
+.steps .substeps li{display:list-item;counter-increment:none;padding:3px 0 3px 4px}
+.steps .substeps li::before{content:none}
+.setup-qr{display:block;width:240px;max-width:100%;height:auto;border:1px solid var(--gold);border-radius:12px}
