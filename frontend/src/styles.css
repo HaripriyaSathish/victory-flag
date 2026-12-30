@@ -148,8 +148,8 @@ article:hover .photo img,article:hover .service-photo img,.steps li:hover img,.c
 /* Covers the bottom edge of the photo, which otherwise shows as a thin line while the card moves */
 .service-grid article{position:relative;isolation:isolate}
 .service-grid article::after{content:"";position:absolute;left:0;right:0;top:290px;height:8px;background:#fff}
-.service-grid h3{font-size:24px;line-height:28px;padding:0 40px;margin-top:-34px;min-height:53px;display:flex;align-items:flex-end;position:relative;z-index:1}
-.service-grid p{font-weight:700;font-size:17px;line-height:26px;color:var(--muted);padding:5px 14px 0}
+.service-grid h3{font-size:24px;line-height:28px;padding:0 12px;margin-top:-14px;position:relative;z-index:1;text-wrap:balance}
+.service-grid p{font-weight:700;font-size:17px;line-height:26px;color:var(--muted);padding:5px 14px 10px}
 .more{display:inline-flex;align-items:center;gap:4px;margin-top:auto;font-weight:700;font-size:20px;line-height:30px;color:var(--navy);border-bottom:1px solid var(--gold)}
 .more svg{transition:transform .25s}.more:hover svg{transform:translateX(4px)}
 .skyline.left{left:0;bottom:76px}
@@ -379,7 +379,6 @@ article:hover .photo img,article:hover .service-photo img,.steps li:hover img,.c
   .services{padding-bottom:56px}
   .service-grid{gap:40px 24px;margin-top:32px}
   .service-grid article{flex:0 0 calc((100% - 48px)/3);min-height:0}
-  .service-grid h3{padding-inline:20px}
 }
 @media (min-width:1241px) and (max-width:1399px){
   .why .wrap{gap:16px}
