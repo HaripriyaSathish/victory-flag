@@ -137,7 +137,7 @@ article:hover .photo img,article:hover .service-photo img,.steps li:hover img,.c
 .services h2{margin-top:9px}
 .services .lead{margin-top:9px}
 .services .section-head .dash{width:96px;margin-top:11px}
-.service-grid{display:flex;flex-wrap:wrap;justify-content:center;gap:67px 24px;margin-top:51px;padding-inline:var(--side)}
+.service-grid{display:flex;flex-wrap:wrap;justify-content:center;gap:67px 24px;max-width:1302px;margin:51px auto 0;padding-inline:var(--side)}
 .service-grid article{width:380px;min-height:508px;display:flex;flex-direction:column;align-items:center;text-align:center;background:#fff;border:1px solid transparent;border-radius:32px;box-shadow:var(--shadow);padding-bottom:23px}
 .service-grid article.seen{transition:transform .35s,box-shadow .35s,border-color .35s,opacity .7s}
 .service-grid article:hover{transform:translateY(-9px);border-color:var(--gold);box-shadow:0 10px 56px #0000003d}
@@ -373,6 +373,21 @@ article:hover .photo img,article:hover .service-photo img,.steps li:hover img,.c
   .contact-form{width:auto;flex:1 1 520px}.contact-text{flex:0 1 400px}
   .footer-grid{grid-template-columns:340px 170px 1fr 190px}
 }
+
+/* ---------- Laptop: three services in a row, and "Why" cards at full width so they never overlap ---------- */
+@media (min-width:1081px) and (max-width:1339px){
+  .services{padding-bottom:56px}
+  .service-grid{gap:40px 24px;margin-top:32px}
+  .service-grid article{flex:0 0 calc((100% - 48px)/3);min-height:0}
+  .service-grid h3{padding-inline:20px}
+}
+@media (min-width:1241px) and (max-width:1399px){
+  .why .wrap{gap:16px}
+  .why-text{flex:1 1 0;width:auto}
+  .why-cards{flex:none;width:760px;margin-right:0}
+}
+@media (min-width:1241px) and (max-width:1339px){.why h2{font-size:44px;line-height:1.2}}
+@media (min-width:1340px) and (max-width:1399px){.why h2{font-size:54px;line-height:1.2}}
 
 /* ---------- Tablet ---------- */
 @media (max-width:1080px){
