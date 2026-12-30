@@ -8,6 +8,11 @@ $schema = settings_schema()[$tab] ?? null;
 if (!$schema) {
     redirect('/admin/settings.php?tab=brand');
 }
+$brevo = $tab === 'smtp' && uses_brevo();
+if ($brevo) {
+    $schema['fields'] = array_diff_key($schema['fields'], array_flip(['smtp_host', 'smtp_port', 'smtp_encryption', 'smtp_username', 'smtp_password']));
+    $schema['fields']['smtp_from_email'] = ['Email address you send from', 'email', ['hint' => 'It must be a verified sender in Brevo.']];
+}
 $current = settings();
 $errors = [];
 // Well-known email services: the server details are filled in automatically.
@@ -28,13 +33,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (($_POST['do'] ?? '') === 'test' && $tab === 'smtp') {
         $to = is_string($_POST['test_to'] ?? null) ? trim($_POST['test_to']) : '';
         try {
-            if (setting('smtp_host') === '' || setting('smtp_from_email') === '') {
+            if (!mail_server_ready()) {
                 throw new RuntimeException('Complete the steps above and save them first.');
             }
-            send_mail($to, 'Test email from your website', 'Your SMTP settings are working.', mail_html('Test email', 'Your SMTP settings are working.'));
+            send_mail($to, 'Test email from your website', 'Your email settings are working.', mail_html('Test email', 'Your email settings are working.'));
             flash("Test email sent to $to. Check the inbox, and the spam folder too.");
         } catch (Throwable $error) {
             $help = match (true) {
+                $brevo && str_contains($error->getMessage(), '(401)') => ' Check BREVO_API_KEY in Render. If the message mentions an IP address, turn off "Block unknown IP addresses" in Brevo under Security, Authorized IPs.',
+                $brevo => '',
                 str_contains($error->getMessage(), 'Login was refused') => match ($provider) {
                     'hostinger' => ' Use the password of the mailbox itself, not your Hostinger account password.',
                     'gmail' => ' For Gmail, use the 16-letter App password, not your normal password.',
@@ -48,7 +55,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
         redirect('/admin/settings.php?tab=smtp');
     }
-    if ($tab === 'smtp') {
+    if ($tab === 'smtp' && !$brevo) {
         $provider = in_array($_POST['smtp_provider'] ?? '', ['hostinger', 'gmail', 'microsoft', 'other'], true) ? $_POST['smtp_provider'] : '';
         $sender = is_string($_POST['smtp_username'] ?? null) ? trim($_POST['smtp_username']) : '';
         if (isset($mailPresets[$provider])) {
@@ -67,7 +74,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($tab === 'form' && !$errors && (int) $values['phone_min_digits'] > (int) $values['phone_max_digits']) {
         $errors['phone_max_digits'] = 'The maximum must be the same as or more than the minimum.';
     }
-    if ($tab === 'smtp') {
+    if ($brevo && $values['smtp_enabled'] === '1') {
+        foreach (['smtp_from_email' => 'Enter the email address to send from.', 'smtp_to_email' => 'Enter the address that should receive enquiries.'] as $name => $message) {
+            if ($values[$name] === '') {
+                $errors[$name] ??= $message;
+            }
+        }
+    }
+    if ($tab === 'smtp' && !$brevo) {
         if (isset($mailPresets[$provider]) && $values['smtp_username'] !== '' && !filter_var($values['smtp_username'], FILTER_VALIDATE_EMAIL)) {
             $errors['smtp_username'] = 'Enter the full email address, for example name@your-domain.com.';
         }
@@ -120,10 +134,10 @@ admin_header($schema['name'], "settings-$tab");
     $show = function (string $name) use ($schema, $current, $errors): void {
         render_field($name, $schema['fields'][$name], (string) ($current[$name] ?? ''), $errors[$name] ?? '');
     };
-    if (($current['smtp_from_email'] ?? '') === ($current['smtp_username'] ?? '')) {
+    if (!$brevo && ($current['smtp_from_email'] ?? '') === ($current['smtp_username'] ?? '')) {
         $current['smtp_from_email'] = ''; // Only shown when it differs from the sign-in address.
     }
-    $saved = setting('smtp_host') !== '' && setting('smtp_from_email') !== '';
+    $saved = mail_server_ready();
     ?>
 <section class="card">
   <div class="card-head"><h2>Get enquiries by email</h2><p><?= smtp_ready() ? 'On' : ($saved ? 'Off' : 'Not set up') ?></p></div>
@@ -131,6 +145,14 @@ admin_header($schema['name'], "settings-$tab");
     <?= csrf_field() ?>
     <p>Every message from the contact form is always saved under <a href="/admin/messages.php">Messages</a>. Follow these steps to also receive them in your inbox.</p>
     <ol class="steps">
+      <?php if ($brevo): ?>
+      <li><strong>Connect Brevo</strong>
+        <?php if (trim(env('BREVO_API_KEY')) !== ''): ?><p>The Brevo API key is added. This website sends its email with Brevo.</p>
+        <?php else: ?><div class="tip"><p><b>The Brevo API key is missing.</b> This website sends its email with Brevo:</p>
+          <ol><li>In Brevo, open <a href="https://app.brevo.com/settings/keys/api" target="_blank" rel="noopener">API keys</a> and create a key.</li><li>In Render, open this website, then Environment.</li><li>Add a variable named BREVO_API_KEY, paste the key as its value and save.</li></ol></div><?php endif ?></li>
+      <li><strong>Choose the sender</strong><p>In Brevo, add this address under Senders and verify it first.</p>
+        <?php $show('smtp_from_email') ?></li>
+      <?php else: ?>
       <li><strong>Choose your email service</strong><p>Which service do you use to send email?</p>
         <fieldset class="field<?= isset($errors['smtp_provider']) ? ' has-error' : '' ?>"><legend class="sr">Email service</legend>
           <div class="choices">
@@ -154,6 +176,7 @@ admin_header($schema['name'], "settings-$tab");
         <div class="tip" data-for="microsoft"><p><b>Ask your Microsoft 365 administrator</b> to allow "Authenticated SMTP" for this mailbox. Microsoft is phasing out this way of signing in, so ask them how long it will stay available for you.</p></div>
         <?php $show('smtp_username') ?>
         <?php $show('smtp_password') ?></li>
+      <?php endif ?>
       <li><strong>Choose where enquiries go</strong>
         <?php $show('smtp_to_email') ?>
         <?php $show('smtp_from_name') ?>

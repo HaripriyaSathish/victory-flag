@@ -2,14 +2,30 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/Smtp.php';
+require_once __DIR__ . '/Brevo.php';
+
+/** The Render site (where DATABASE_URL is set) sends with Brevo. Everywhere else uses the SMTP settings. */
+function uses_brevo(): bool
+{
+    return env('DATABASE_URL') !== '';
+}
+
+function mail_server_ready(): bool
+{
+    return setting('smtp_from_email') !== '' && (uses_brevo() ? trim(env('BREVO_API_KEY')) : setting('smtp_host')) !== '';
+}
 
 function smtp_ready(): bool
 {
-    return setting('smtp_enabled') === '1' && setting('smtp_host') !== '' && setting('smtp_from_email') !== '' && setting('smtp_to_email') !== '';
+    return setting('smtp_enabled') === '1' && mail_server_ready() && setting('smtp_to_email') !== '';
 }
 
 function send_mail(string $to, string $subject, string $text, string $html, string $replyTo = ''): void
 {
+    if (uses_brevo()) {
+        (new Brevo(trim(env('BREVO_API_KEY'))))->send(setting('smtp_from_email'), setting('smtp_from_name'), $to, $subject, $html, $replyTo);
+        return;
+    }
     $smtp = new Smtp(
         setting('smtp_host'),
         (int) setting('smtp_port', '587'),

@@ -96,6 +96,8 @@ Enquiries are always saved under **Messages**. To also receive them by email, op
 | Microsoft 365 | The mailbox password, with "Authenticated SMTP" allowed | smtp.office365.com, 587, TLS |
 | Other | Ask your email company | Nothing |
 
+This is for your computer and normal hosting. The Render site always uses Brevo instead (see below).
+
 The SMTP password is stored encrypted with `backend/storage/app.key`. If that file is lost, enter the password again.
 
 ## Search engines and AI crawlers
@@ -129,15 +131,26 @@ Your computer uses MySQL. The Render test site uses Neon (PostgreSQL), because `
 3. Under **Environment Variables**, add `DATABASE_URL` with the Neon connection string.
 4. Click **Deploy Web Service**. The admin panel is at `/admin/`. Change the admin password straight away.
 
+### Email on Render (Brevo)
+
+Render's free plan blocks normal email ports, so the Render site sends email with Brevo.
+
+1. In Brevo, add and verify the address you want to send from (**Senders**).
+2. In Brevo, create an API key (**API keys**).
+3. In Render, open the website, then **Environment**. Add `BREVO_API_KEY` with that key and save. Never put the key in the code.
+4. In the Render site's admin panel, open **Settings → Email**, fill in the steps, turn it on, save and use **Send test**.
+
+If Brevo refuses the website's IP address, turn off "Block unknown IP addresses" in Brevo under **Security → Authorized IPs**.
+
 To copy your local content to Neon again, put `DATABASE_URL="postgresql://..."` in `backend/.env.render` (never uploaded to GitHub) and run:
 
 ```powershell
 php -d extension=pdo_pgsql database/copy-to-neon.php
 ```
 
-This replaces the page content and settings in Neon. The Neon admin login and messages are kept. Pictures come from GitHub, so push new ones too.
+This replaces the page content and settings in Neon, and turns email off there, so check **Settings → Email** on the Render site afterwards. The Neon admin login and messages are kept. Pictures come from GitHub, so push new ones too.
 
-Limits of the free plan: the site sleeps after 15 minutes without visitors and takes about a minute to wake, pictures uploaded in its admin panel disappear when it restarts, and it cannot send email by SMTP. Test email on your computer instead.
+Limits of the free plan: the site sleeps after 15 minutes without visitors and takes about a minute to wake, pictures uploaded in its admin panel disappear when it restarts, and it cannot send email by SMTP (Brevo works).
 
 ## If something goes wrong
 
