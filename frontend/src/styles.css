@@ -151,6 +151,7 @@ article:hover .photo img,article:hover .service-photo img,.steps li:hover img,.c
 .service-grid h3{font-size:24px;line-height:28px;padding:0 12px;margin-top:-14px;position:relative;z-index:1;text-wrap:balance}
 .service-grid p{font-weight:700;font-size:17px;line-height:26px;color:var(--muted);padding:5px 14px 10px}
 .more{display:inline-flex;align-items:center;gap:4px;margin-top:auto;font-weight:700;font-size:20px;line-height:30px;color:var(--navy);border-bottom:1px solid var(--gold)}
+button.more{padding:0;border-width:0 0 1px;background:none;font-family:var(--sans);cursor:pointer}
 .more svg{transition:transform .25s}.more:hover svg{transform:translateX(4px)}
 .skyline.left{left:0;bottom:76px}
 
@@ -218,8 +219,8 @@ article:hover .photo img,article:hover .service-photo img,.steps li:hover img,.c
 .faq-photo{position:absolute;left:0;top:0;width:min(614px,100%);height:627px;background:center/cover no-repeat;-webkit-mask:linear-gradient(90deg,#000 62%,#0000 95%);mask:linear-gradient(90deg,#000 62%,#0000 95%);opacity:.9}
 .faq-art svg{position:absolute;left:0;top:0;width:190px;height:627px}
 .faq-text{position:relative;width:440px;padding-top:54px}
-.faq h2{margin-top:14px}
-.faq-text .lead{margin-top:5px;max-width:380px}
+.faq h2{margin-top:14px;font-size:36px;line-height:1.2}
+.faq-text .lead{margin-top:8px;max-width:380px;text-shadow:0 0 5px #fff,0 0 5px #fff,0 0 9px #fff}
 .faq-text .dash{width:64px;margin-top:13px}
 .bubbles{position:absolute;left:334px;top:10px;width:102px;height:66px}
 .bubbles b{position:absolute;width:64px;height:56px;display:grid;place-items:center;background:var(--navy);color:#fff;border:1px solid var(--gold);border-radius:14px;font:700 34px/1 var(--serif)}
@@ -276,6 +277,14 @@ article:hover .photo img,article:hover .service-photo img,.steps li:hover img,.c
 .popup p{color:var(--navy);margin:12px 0 22px}
 .popup .btn svg{display:none}
 .popup[open]{animation:rise .3s ease-out}
+.service-popup{padding:0;width:min(560px,calc(100vw - 32px));max-height:calc(100dvh - 32px)}
+.service-popup>div{position:relative;padding:34px 34px 32px}
+.service-popup .disc{margin-inline:auto}
+.service-popup h3{font-size:26px;line-height:32px;margin-top:14px}
+.service-popup p{color:var(--muted);margin:12px 0 0}
+.service-popup .btn{margin-top:24px}
+.service-popup .close{position:absolute;top:12px;right:12px;width:44px;height:44px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:none;color:var(--navy);cursor:pointer}
+.service-popup .close:hover{background:#f1f3f7}
 
 /* Footer */
 .site-footer{margin-top:11px;color:#fff}
@@ -288,6 +297,7 @@ article:hover .photo img,article:hover .service-photo img,.steps li:hover img,.c
 .site-footer .brand-text{color:#fff;border:0;margin:0;padding-left:8px}
 .site-footer .brand b{font-size:18.5px}
 .tagline{font:italic 400 15px/20px var(--serif);padding:16px 0 18px;border-bottom:1px solid #8a6a2d99;margin-bottom:20px}
+.footer-text{font-size:15px;line-height:23px;margin:-6px 0 18px}
 .site-footer h2{font-size:20px;line-height:28px;color:var(--gold-light);margin-bottom:14px}
 .site-footer li{font-size:15px;line-height:22px;display:flex}
 .site-footer nav a{display:flex;gap:4px;padding:5.5px 0;transition:transform .2s}
@@ -479,6 +489,7 @@ article:hover .photo img,article:hover .service-photo img,.steps li:hover img,.c
   .why-logo{position:static}
   .why-bg{opacity:.35;background-position:left bottom}
   .faq-text{padding-left:56px;padding-top:70px}
+  .faq h2{font-size:29px}
   .bubbles{left:auto;right:0;top:0}
   .faq-text .eyebrow{letter-spacing:.04em}
   .faq-text .eyebrow::before,.faq-text .eyebrow::after{width:14px}

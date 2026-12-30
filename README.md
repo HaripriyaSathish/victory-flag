@@ -102,7 +102,9 @@ The SMTP password is stored encrypted with `backend/storage/app.key`. If that fi
 
 ## Search engines and AI crawlers
 
-These are created from the database: `/robots.txt`, `/sitemap.xml`, `/llms.txt`, `/.well-known/security.txt`.
+`backend/public/robots.txt` and `backend/public/sitemap.xml` are normal files for `https://victorycommercialbrokers.com`. If the domain changes, edit the address in both.
+
+These are created from the database: `/llms.txt`, `/.well-known/security.txt`.
 
 ## Put it online
 

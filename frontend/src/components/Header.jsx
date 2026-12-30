@@ -31,7 +31,7 @@ export default function Header({ content }) {
   return (
     <header className={`site-header ${open ? 'open' : ''}`}>
       <div className="header-row">
-        <a href="#home" className="brand-link"><Brand settings={settings} /></a>
+        <a href="#home" className="brand-link"><Brand settings={settings} alt={settings.logo_alt} /></a>
         <nav id="menu" aria-label="Main">
           {links.map((link) => (
             <a key={link.id} {...linkProps(link.url)} className={active === link.url ? 'active' : ''} aria-current={active === link.url ? 'true' : undefined} onClick={() => setOpen(false)}>{link.label}</a>

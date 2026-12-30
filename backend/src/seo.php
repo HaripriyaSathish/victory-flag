@@ -63,10 +63,11 @@ function prerender(array $content): string
     $link = fn(string $url, string $text) => $url === '' ? e($text) : '<a href="' . e($url) . '">' . e($text) . '</a>';
     $list = fn(array $rows) => '<ul>' . implode('', array_map(fn($row) => '<li>' . $link($row['url'], $row['label']) . '</li>', $rows)) . '</ul>';
     $company = trim($s['company_name'] . ' ' . ($s['company_suffix'] ?? ''));
+    $picture = fn(string $file, ?string $alt) => '<img loading="lazy" src="/' . e($file) . '" alt="' . e($alt) . '">';
     $tel = 'tel:' . preg_replace('/[^+\d]/', '', $s['phone']);
     $contact = '<address><ul><li>' . e($s['label_phone']) . ': ' . $link($tel, $s['phone']) . '</li><li>' . e($s['label_email']) . ': ' . $link('mailto:' . $s['email'], $s['email']) . '</li><li>' . e($s['label_address']) . ': ' . $link($s['map_link'] ?? '', $s['address']) . '</li></ul></address>';
 
-    $html = '<div class="prerender"><header><p><b>' . e($company) . '</b></p><nav aria-label="Main">' . $list(array_filter($content['nav'], fn($row) => $row['location'] === 'header')) . '</nav></header><main>';
+    $html = '<div class="prerender"><header>' . $picture($s['logo'], $s['logo_alt'] ?? '') . '<p><b>' . e($company) . '</b></p><nav aria-label="Main">' . $list(array_filter($content['nav'], fn($row) => $row['location'] === 'header')) . '</nav></header><main>';
     foreach ($content['sections'] as $section) {
         $key = $section['section_key'];
         $tag = $key === 'hero' ? 'h1' : 'h2';
@@ -75,11 +76,14 @@ function prerender(array $content): string
             $html .= '<p>' . e($section['eyebrow']) . '</p>';
         }
         $html .= "<$tag>" . e(plain_title($section['title'])) . "</$tag>" . paragraphs($section['subtitle']) . paragraphs($section['body']);
+        if ($section['image'] !== '') {
+            $html .= $picture($section['image'], $section['image_alt'] ?? '');
+        }
         [$list_key, $title, $text] = section_items()[$key] ?? ['', '', ''];
         foreach ($content[$list_key] ?? [] as $item) {
-            $html .= '<article><h3>' . e($item[$title]) . '</h3>' . ($text !== '' ? paragraphs($item[$text]) : '');
+            $html .= '<article><h3>' . e($item[$title]) . '</h3>' . ($text !== '' ? paragraphs($item[$text]) : '') . paragraphs($item['details'] ?? '');
             if (!empty($item['image'])) {
-                $html .= '<img loading="lazy" src="/' . e($item['image']) . '" alt="' . e($item['image_alt'] ?? '') . '">';
+                $html .= $picture($item['image'], $item['image_alt'] ?? '');
             }
             $html .= '</article>';
         }
@@ -91,7 +95,7 @@ function prerender(array $content): string
         }
         $html .= '</section>';
     }
-    $html .= '</main><footer><p>' . e($s['footer_tagline'] ?? '') . '</p>' . $contact
+    $html .= '</main><footer>' . $picture($s['logo'], $s['footer_logo_alt'] ?? '') . '<p>' . e($s['footer_tagline'] ?? '') . '</p>' . paragraphs($s['footer_about'] ?? '') . $contact
         . '<h2>' . e($s['footer_links_title']) . '</h2>' . $list(array_filter($content['nav'], fn($row) => $row['location'] === 'footer'))
         . ($content['social'] ? '<h2>' . e($s['footer_social_title']) . '</h2>' . $list($content['social']) : '')
         . '<p>' . e($s['copyright']) . '</p>' . (!empty($s['credit_text']) ? '<p>' . $link($s['credit_link'] ?? '', $s['credit_text']) . '</p>' : '') . '</footer></div>';
@@ -125,7 +129,7 @@ function structured_data(array $content): array
     }
     if (in_array('services', $shown, true)) {
         $business['hasOfferCatalog'] = ['@type' => 'OfferCatalog', 'name' => $s['footer_services_title'], 'itemListElement' => array_map(
-            fn($row) => ['@type' => 'Offer', 'itemOffered' => ['@type' => 'Service', 'name' => $row['title'], 'description' => $row['description']]],
+            fn($row) => ['@type' => 'Offer', 'itemOffered' => ['@type' => 'Service', 'name' => $row['title'], 'description' => trim($row['description'] . ' ' . ($row['details'] ?? ''))]],
             $content['services']
         )];
     }
@@ -152,24 +156,11 @@ function llms_text(array $content): string
         }
         [$list_key, $title, $body] = section_items()[$key] ?? ['', '', ''];
         foreach ($content[$list_key] ?? [] as $item) {
-            $text .= $body === '' ? "\n- {$item[$title]}" : "\n### {$item[$title]}\n\n" . plain_answer($item[$body]) . "\n";
+            $text .= $body === '' ? "\n- {$item[$title]}" : "\n### {$item[$title]}\n\n" . plain_answer($item[$body]) . "\n" . (!empty($item['details']) ? "\n{$item['details']}\n" : '');
         }
         $text .= $list_key !== '' && $body === '' ? "\n" : '';
     }
     return $text . "\n## Contact details\n\n- {$s['label_phone']}: {$s['phone']}\n- {$s['label_email']}: {$s['email']}\n- {$s['label_address']}: {$s['address']}\n- Website: " . base_url() . "/\n";
-}
-
-function robots_text(): string
-{
-    $bots = ['*', 'GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-User', 'Claude-SearchBot', 'PerplexityBot', 'Perplexity-User', 'Google-Extended', 'Googlebot', 'Bingbot', 'Applebot', 'Applebot-Extended', 'Amazonbot', 'meta-externalagent', 'DuckAssistBot', 'MistralAI-User', 'CCBot'];
-    return "# Search engines and AI assistants may read the whole website.\n"
-        . implode('', array_map(fn($bot) => "User-agent: $bot\n", $bots))
-        . "Allow: /\nDisallow: /admin/\n\nSitemap: " . base_url() . "/sitemap.xml\n";
-}
-
-function sitemap_xml(): string
-{
-    return '<?xml version="1.0" encoding="UTF-8"?>' . "\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\"><url><loc>" . e(base_url()) . "/</loc></url></urlset>\n";
 }
 
 /** Where security researchers can report a problem (RFC 9116). */

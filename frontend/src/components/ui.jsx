@@ -33,6 +33,11 @@ export function SectionHead({ section, dash = true }) {
   );
 }
 
+/** A section's background picture. Its description is read aloud when there is one. */
+export function picture({ image, image_alt: alt }) {
+  return image ? { style: { backgroundImage: `url("/${image}")` }, ...(alt && { role: 'img', 'aria-label': alt }) } : {};
+}
+
 export function linkProps(url) {
   return /^https?:/i.test(url) ? { href: url, target: '_blank', rel: 'noopener noreferrer' } : { href: url };
 }
@@ -53,10 +58,10 @@ export function Skyline({ className }) {
   );
 }
 
-export function Brand({ settings, className = '' }) {
+export function Brand({ settings, alt = '', className = '' }) {
   return (
     <span className={`brand ${className}`}>
-      <img src={`/${settings.logo}`} alt="" width="80" height="68" />
+      <img src={`/${settings.logo}`} alt={alt} width="80" height="68" />
       <span className="brand-text">
         <b>{settings.company_name}</b>
         {settings.company_suffix && <small>{settings.company_suffix}</small>}

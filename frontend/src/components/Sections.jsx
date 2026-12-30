@@ -1,14 +1,13 @@
-import { useState } from 'react';
-import { Button, Dots, Eyebrow, Icon, Rich, SectionHead, Skyline, linkProps } from './ui.jsx';
+import { useRef, useState } from 'react';
+import { Button, Dots, Eyebrow, Icon, Rich, SectionHead, Skyline, linkProps, picture } from './ui.jsx';
 
-const background = (section) => (section.image ? { backgroundImage: `url("/${section.image}")` } : undefined);
 const delay = (index) => ({ '--delay': `${index * 90}ms` });
 
 export function Hero({ section, content }) {
   return (
     <section className="hero" id="home">
       <span className="anchor" id="hero" />
-      <div className="hero-bg" style={background(section)} />
+      <div className="hero-bg" {...picture(section)} />
       <svg className="hero-curve" viewBox="900 170 380 366" aria-hidden="true">
         <defs><linearGradient id="hero-gold" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#f3dc9d" /><stop offset=".22" stopColor="var(--gold-light)" /><stop offset=".55" stopColor="var(--gold)" /><stop offset="1" stopColor="var(--gold-light)" /></linearGradient></defs>
         <path d="M912 536C1080 500 1200 380 1280 180v122c-80 118-220 198-368 234z" fill="url(#hero-gold)" />
@@ -66,7 +65,7 @@ export function About({ section }) {
       <div className="about-art" data-reveal="right">
         <Dots className="a" columns={5} />
         <Dots className="b" columns={5} rows={2} />
-        <svg viewBox="820 64 460 506" role="img" aria-label={section.title.replace(/[*\n]+/g, ' ').trim()}>
+        <svg viewBox="820 64 460 506" role="img" aria-label={section.image_alt || section.title.replace(/[*\n]+/g, ' ').trim()}>
           <defs>
             <clipPath id="about-clip"><path d={ABOUT_FRAME} /></clipPath>
             {/* This line runs along the gold border and uncovers it, so the border draws itself. */}
@@ -89,7 +88,7 @@ export function About({ section }) {
 export function Mission({ section, content }) {
   return (
     <section className="mission" id="mission">
-      <div className="mission-bg" style={background(section)} />
+      <div className="mission-bg" {...picture(section)} />
       <div className="wrap">
         <div className="mission-text" data-reveal>
           <Eyebrow text={section.eyebrow} variant="gold" />
@@ -113,6 +112,8 @@ export function Mission({ section, content }) {
 }
 
 export function Services({ section, content, onService }) {
+  const popups = useRef({});
+  const choose = (item) => item.button_link === '#contact' && onService(item.title);
   return (
     <section className="services" id="services">
       <svg className="corner" viewBox="0 0 260 133" aria-hidden="true"><path d="M0 0h260C150 22 60 75 0 133z" fill="var(--gold-light)" /><path d="M0 0h184C100 22 45 62 0 105z" fill="var(--navy)" /></svg>
@@ -129,12 +130,25 @@ export function Services({ section, content, onService }) {
             </div>
             <h3>{item.title}</h3>
             <p>{item.description}</p>
-            {item.button_text && (
-              <a className="more" {...linkProps(item.button_link)} onClick={() => item.button_link === '#contact' && onService(item.title)}>{item.button_text}<span className="sr-only"> about {item.title}</span> <Icon name="_arrow" size={15} /></a>
+            {item.button_text && (item.details
+              ? <button type="button" className="more" aria-haspopup="dialog" onClick={() => popups.current[item.id].showModal()}>{item.button_text}<span className="sr-only"> about {item.title}</span> <Icon name="_arrow" size={15} /></button>
+              : <a className="more" {...linkProps(item.button_link)} onClick={() => choose(item)}>{item.button_text}<span className="sr-only"> about {item.title}</span> <Icon name="_arrow" size={15} /></a>
             )}
           </article>
         ))}
       </div>
+      {/* The "Learn more" text is always in the page, so search engines can read it. */}
+      {content.services.filter((item) => item.details && item.button_text).map((item) => (
+        <dialog key={item.id} className="popup service-popup" ref={(element) => { popups.current[item.id] = element; }} aria-labelledby={`service-${item.id}`} onClick={(event) => event.target === event.currentTarget && event.currentTarget.close()}>
+          <div>
+            <button type="button" className="close" aria-label="Close" onClick={() => popups.current[item.id].close()}><Icon name="_close" size={24} /></button>
+            <span className="disc"><Icon name={item.icon} /></span>
+            <h3 id={`service-${item.id}`}>{item.title}</h3>
+            {item.details.split(/\n+/).map((text, i) => <p key={i}>{text}</p>)}
+            {item.button_link && content.settings.header_button_text && <a className="btn btn-gold" {...linkProps(item.button_link)} onClick={() => { popups.current[item.id].close(); choose(item); }}>{content.settings.header_button_text}</a>}
+          </div>
+        </dialog>
+      ))}
     </section>
   );
 }
@@ -170,7 +184,7 @@ export function Cta({ section }) {
         <h2><Rich text={section.title} /></h2>
         {section.subtitle && <p>{section.subtitle}</p>}
       </div>
-      <div className="photo">{section.image && <img src={`/${section.image}`} alt="" width="736" height="384" />}</div>
+      <div className="photo">{section.image && <img src={`/${section.image}`} alt={section.image_alt || ''} width="736" height="384" />}</div>
       {section.button_text && <div className="cta-button"><Button href={section.button_link}>{section.button_text}</Button></div>}
     </section>
   );
@@ -181,7 +195,7 @@ export function Why({ section, content }) {
   const { settings } = content;
   return (
     <section className="why" id="why">
-      <div className="why-bg" style={background(section)} />
+      <div className="why-bg" {...picture(section)} />
       <Dots className="top-right" />
       <div className="wrap">
         <div className="why-text" data-reveal>
@@ -214,7 +228,7 @@ export function Faq({ section, content }) {
   return (
     <section className="faq" id="faq">
       <div className="faq-art">
-        <div className="faq-photo" style={background(section)} />
+        <div className="faq-photo" {...picture(section)} />
         <svg viewBox="0 0 190 627" aria-hidden="true"><path d="M189 0C70 110 8 250 12 380c4 100 38 195 77 247H0V0z" fill="var(--gold-light)" /><path d="M129 0C60 80 6 170 0 262V0z" fill="var(--navy)" /></svg>
       </div>
       <Dots className="top-right" />

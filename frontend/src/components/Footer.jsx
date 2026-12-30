@@ -14,8 +14,9 @@ export default function Footer({ content, onService }) {
       <div className="footer-body">
         <div className="footer-grid" data-reveal>
           <div className="footer-about">
-            <Brand settings={settings} />
+            <Brand settings={settings} alt={settings.footer_logo_alt} />
             {settings.footer_tagline && <p className="tagline">{settings.footer_tagline}</p>}
+            {settings.footer_about && <p className="footer-text">{settings.footer_about}</p>}
             <ul>{contacts.map(([icon, text, url]) => <li key={icon}><span className="ring"><Icon name={icon} size={18} /></span>{url ? <a {...linkProps(url)}>{text}</a> : text}</li>)}</ul>
           </div>
           <nav aria-label={settings.footer_links_title}>

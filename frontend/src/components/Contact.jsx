@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Dots, Eyebrow, Icon, Rich, linkProps } from './ui.jsx';
+import { Dots, Eyebrow, Icon, Rich, linkProps, picture } from './ui.jsx';
 
 const EMPTY = { name: '', email: '', phone: '', service: '', message: '' };
 const FIELDS = Object.keys(EMPTY);
@@ -113,7 +113,7 @@ export default function Contact({ section, content, service, onService }) {
 
   return (
     <section className="contact" id="contact">
-      <div className="contact-bg" style={section.image ? { backgroundImage: `url("/${section.image}")` } : undefined} />
+      <div className="contact-bg" {...picture(section)} />
       <Dots className="top-left" />
       <div className="contact-text" data-reveal>
         <Eyebrow text={section.eyebrow} />

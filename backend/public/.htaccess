@@ -5,7 +5,7 @@ DirectoryIndex index.php
   RewriteRule (^|/)\.(?!well-known) - [F]
   # The page is always served by index.php, which adds the content and SEO tags.
   RewriteRule ^index\.html$ index.php [L]
-  # robots.txt, sitemap.xml, llms.txt, security.txt and "not found" pages.
+  # llms.txt, security.txt and "not found" pages.
   RewriteCond %{REQUEST_FILENAME} !-f
   RewriteCond %{REQUEST_FILENAME} !-d
   RewriteRule ^ index.php [L]

@@ -16,8 +16,6 @@ $send = function (string $type, string $body): never {
 
 try {
     $files = [
-        '/robots.txt' => fn() => $send('text/plain', robots_text()),
-        '/sitemap.xml' => fn() => $send('application/xml', sitemap_xml()),
         '/llms.txt' => fn() => $send('text/plain', llms_text(site_content())),
         '/.well-known/security.txt' => fn() => $send('text/plain', security_text()),
     ];
